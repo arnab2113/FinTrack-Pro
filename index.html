@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinTrack Pro — Personal Finance Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css">
+  
+</head>
+<body>
+  <div id="login-page">
+    <div class="login-wrap">
+      <div class="login-brand">
+        <div class="brand-bubble">💰</div>
+        <h1>FinTrack Pro</h1>
+        <p>Personal Finance Tracker</p>
+      </div>
+      <div class="login-card">
+        <label class="lbl" for="ln-name">Your Name</label>
+        <input class="field" type="text" id="ln-name" placeholder="e.g. Arnab Maiti" autocomplete="off" />
+
+        <label class="lbl" for="ln-pass">Password</label>
+        <input class="field" type="password" id="ln-pass" placeholder="Enter password...." />
+
+        <button class="login-submit" onclick="doLogin()">Sign In &rarr;</button>
+      </div>
+      
+    </div>
+  </div>
+  <div id="app" class="hidden">
+    <nav class="topbar">
+      <div class="nav-left">
+        <div class="nav-logo-icon">💰</div>
+        <span class="nav-logo-text">FinTrack Pro</span>
+      </div>
+      <div class="nav-center">
+        <button class="nav-tab active" id="tab-dash" onclick="showPage('dashboard')">📊 Dashboard</button>
+        <button class="nav-tab" id="tab-settings" onclick="showPage('settings')">⚙️ Settings</button>
+      </div>
+      <div class="nav-right">
+        <span class="nav-user-chip" id="nav-user"></span>
+        <button class="btn-nav-add" onclick="openModal()"><span>+</span> Add Transaction</button>
+        <button class="btn-nav-logout" onclick="doLogout()">↩ Logout</button>
+      </div>
+    </nav>
+    <div class="main">
+      <div class="page" id="page-dashboard">
+        <div class="page-header">
+          <div class="page-title">Dashboard</div>
+          <div class="page-sub" id="welcome-sub">Welcome back!</div>
+        </div>
+        <div class="cards-row">
+          <div class="sum-card card-balance">
+            <div class="sum-card-top">
+              <span class="sum-label">Balance</span>
+              <div class="sum-icon">💼</div>
+            </div>
+            <div class="sum-value" id="c-balance">₹0.00</div>
+            <div class="sum-note">Available funds</div>
+          </div>
+          <div class="sum-card card-income">
+            <div class="sum-card-top">
+              <span class="sum-label">Income</span>
+              <div class="sum-icon">📈</div>
+            </div>
+            <div class="sum-value" id="c-income">₹0.00</div>
+            <div class="sum-note">Total earned</div>
+          </div>
+          <div class="sum-card card-expense">
+            <div class="sum-card-top">
+              <span class="sum-label">Expenses</span>
+              <div class="sum-icon">📉</div>
+            </div>
+            <div class="sum-value" id="c-expense">₹0.00</div>
+            <div class="sum-note">Total spent</div>
+          </div>
+          <div class="sum-card card-count">
+            <div class="sum-card-top">
+              <span class="sum-label">Transactions</span>
+              <div class="sum-icon">📋</div>
+            </div>
+            <div class="sum-value" id="c-count">0</div>
+            <div class="sum-note">Total records</div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-head">
+            <span class="chart-head-title">💹 Cash Flow Overview</span>
+            <div class="chart-legend">
+              <div class="leg-item"><div class="leg-dot" style="background:#16a34a"></div> Income</div>
+              <div class="leg-item"><div class="leg-dot" style="background:#dc2626"></div> Expense</div>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-canvas"></canvas></div>
+        </div>
+        <div class="txn-card">
+          <div class="txn-card-head">
+            <span class="txn-card-title">📋 Transactions</span>
+            <div class="filter-pills">
+              <button class="pill active" id="fp-all"     onclick="setFilter('all')">All</button>
+              <button class="pill"        id="fp-income"  onclick="setFilter('income')">Income</button>
+              <button class="pill"        id="fp-expense" onclick="setFilter('expense')">Expense</button>
+            </div>
+          </div>
+          <div id="table-wrap">
+            <table class="txn-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Description</th>
+                  <th>Category</th>
+                  <th>Amount</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="txn-body"></tbody>
+            </table>
+          </div>
+          <div id="empty-msg" class="empty-state hidden">
+            <div class="empty-icon">📭</div>
+            <h3>No transactions yet</h3>
+            <p>Click "Add Transaction" in the top bar to get started</p>
+          </div>
+        </div>
+      </div>
+      <div class="page hidden" id="page-settings">
+        <div class="page-header">
+          <div class="page-title">Settings</div>
+          <div class="page-sub">Manage your profile and preferences</div>
+        </div>
+
+        <div class="settings-wrap">
+          <div class="settings-block">
+            <div class="settings-block-title">Profile</div>
+            <div class="form-row">
+              <label for="s-name">Display Name</label>
+              <input type="text" id="s-name" placeholder="Your name" autocomplete="off" />
+            </div>
+            <div class="save-row">
+              <button class="btn-primary" onclick="saveProfile()">Save Profile</button>
+              <span class="saved-badge hidden" id="profile-ok">✓ Saved!</span>
+            </div>
+          </div>
+          <div class="settings-block">
+            <div class="settings-block-title">Currency</div>
+            <div class="form-row">
+              <label for="s-currency">Preferred Currency</label>
+              <select id="s-currency" onchange="changeCurrency()">
+                <option value="USD">🇺🇸 USD ($) — US Dollar</option>
+                <option value="EUR">🇪🇺 EUR (€) — Euro</option>
+                <option value="GBP">🇬🇧 GBP (£) — British Pound</option>
+                <option value="INR" selected>🇮🇳 INR (₹) — Indian Rupee</option>
+                <option value="JPY">🇯🇵 JPY (¥) — Japanese Yen</option>
+              </select>
+            </div>
+          </div>
+          <div class="settings-block">
+            <div class="settings-block-title">Appearance</div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <h4>Dark Mode</h4>
+                <p>Switch to dark theme — preference is saved</p>
+              </div>
+              <label class="toggle-sw">
+                <input type="checkbox" id="s-dark" onchange="toggleDark()" />
+                <span class="sw-track"></span>
+              </label>
+            </div>
+          </div>
+          <div class="settings-block">
+            <div class="settings-block-title">Danger Zone</div>
+            <p style="font-size:13px;color:var(--text-2);margin-bottom:16px;">
+              Permanently wipe all transactions and reset your settings. This cannot be undone.
+            </p>
+            <button class="btn-danger" onclick="resetAll()">🗑️ Reset All Data</button>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <div id="modal-bg" class="hidden" onclick="bgClick(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-hd">
+        <h2>Add Transaction</h2>
+        <button class="modal-close-btn" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-bd">
+        <div class="type-selector">
+          <button class="type-opt sel-income" id="t-income"  onclick="pickType('income')">↑ Income</button>
+          <button class="type-opt" id="t-expense" onclick="pickType('expense')">↓ Expense</button>
+        </div>
+
+        <div class="modal-field">
+          <label>Description</label>
+          <input type="text" id="m-desc" placeholder="e.g. Grocery shopping" />
+          <div class="ferr hidden" id="e-desc">Description is required</div>
+        </div>
+
+        <div class="modal-field">
+          <label>Amount</label>
+          <input type="number" id="m-amt" placeholder="0.00" min="0.01" step="0.01" />
+          <div class="ferr hidden" id="e-amt">Enter a valid amount (greater than 0)</div>
+        </div>
+
+        <div class="modal-field">
+          <label>Date</label>
+          <input type="date" id="m-date" />
+          <div class="ferr hidden" id="e-date">Date is required</div>
+        </div>
+
+        <div class="modal-field">
+          <label>Category</label>
+          <select id="m-cat">
+            <option value="">Select a category…</option>
+            <option value="Food & Dining">🍔 Food &amp; Dining</option>
+            <option value="Shopping">🛍️ Shopping</option>
+            <option value="Recharge & Bills">📱 Recharge &amp; Bills</option>
+            <option value="Petrol & Auto">⛽ Petrol &amp; Auto</option>
+            <option value="Utilities">💡 Utilities</option>
+            <option value="Salary">💼 Salary</option>
+            <option value="Entertainment">🎬 Entertainment</option>
+            <option value="Other">📌 Other</option>
+          </select>
+          <div class="ferr hidden" id="e-cat">Please select a category</div>
+        </div>
+      </div>
+      <div class="modal-ft">
+        <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+        <button class="btn-save-txn" onclick="addTxn()">💾 Save Transaction</button>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
